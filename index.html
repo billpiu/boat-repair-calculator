@@ -5,131 +5,136 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>港船北上｜珠海維修價目估算計算機</title>
 <style>
-  :root {
-    --primary: #1a73e8;
-    --primary-light: #e8f0fe;
-    --accent: #ff6d00;
-    --bg: #f8f9fa;
-    --card: #ffffff;
-    --border: #e0e0e0;
-    --text: #202124;
-    --text-secondary: #5f6368;
-    --success: #0d904f;
-    --radius: 12px;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.6;
-  }
-  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
-  header {
-    background: linear-gradient(135deg, #1a237e, #1565c0);
-    color: white; padding: 32px 24px; border-radius: var(--radius);
-    margin-bottom: 24px; text-align: center;
-  }
-  header h1 { font-size: 1.6em; margin-bottom: 8px; }
-  header p { opacity: 0.85; font-size: 0.95em; }
-  .card {
-    background: var(--card); border-radius: var(--radius);
-    border: 1px solid var(--border); padding: 24px; margin-bottom: 16px;
-  }
-  .card h2 {
-    font-size: 1.15em; margin-bottom: 16px; display: flex;
-    align-items: center; gap: 8px;
-  }
-  .card h2 .badge {
-    font-size: 0.7em; background: var(--primary-light); color: var(--primary);
-    padding: 2px 8px; border-radius: 20px; font-weight: 500;
-  }
-  .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-  .form-group { flex: 1; min-width: 140px; }
-  .form-group label { display: block; font-size: 0.85em; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500; }
-  .form-group input, .form-group select {
-    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-    border-radius: 8px; font-size: 0.95em; transition: border 0.2s;
-  }
-  .form-group input:focus, .form-group select:focus {
-    outline: none; border-color: var(--primary);
-  }
-  .package-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 600px) { .package-grid { grid-template-columns: 1fr; } }
-  .package-option {
-    border: 2px solid var(--border); border-radius: var(--radius);
-    padding: 16px; cursor: pointer; transition: all 0.2s; position: relative;
-  }
-  .package-option:hover { border-color: var(--primary); background: var(--primary-light); }
-  .package-option.selected { border-color: var(--primary); background: var(--primary-light); }
-  .package-option h3 { font-size: 1em; margin-bottom: 4px; }
-  .package-option .price { color: var(--accent); font-weight: 700; font-size: 1.1em; }
-  .package-option .desc { font-size: 0.8em; color: var(--text-secondary); margin-top: 4px; }
-  .category-header {
-    font-size: 0.95em; font-weight: 600; margin: 16px 0 8px;
-    padding-bottom: 4px; border-bottom: 2px solid var(--primary-light);
-    display: flex; align-items: center; gap: 6px;
-  }
-  .item-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
-  .item-row {
-    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-    border-radius: 8px; transition: background 0.15s; cursor: pointer;
-  }
-  .item-row:hover { background: #f1f3f4; }
-  .item-row input[type="checkbox"] {
-    width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
-  }
-  .item-row .item-name { flex: 1; font-size: 0.9em; }
-  .item-row .item-price { font-size: 0.85em; color: var(--accent); font-weight: 600; white-space: nowrap; }
-  .sticky-total {
-    position: sticky; bottom: 0; background: white;
-    border-top: 2px solid var(--primary); padding: 20px 24px;
-    border-radius: var(--radius) var(--radius) 0 0;
-    box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 10;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-  }
-  .total-label { font-size: 0.9em; color: var(--text-secondary); }
-  .total-amount { font-size: 1.8em; font-weight: 700; color: var(--primary); }
-  .total-range { font-size: 0.85em; color: var(--text-secondary); }
-  .note {
-    font-size: 0.8em; color: var(--text-secondary); margin-top: 8px;
-    padding: 8px 12px; background: #fff8e1; border-radius: 8px;
-    border-left: 3px solid #ffc107;
-  }
-  .service-tag {
-    display: inline-block; background: #fce4ec; color: #c62828;
-    font-size: 0.7em; padding: 1px 6px; border-radius: 4px;
-    margin-left: 4px; font-weight: 500;
-  }
-  .btn {
-    padding: 12px 24px; border-radius: 8px; cursor: pointer;
-    font-size: 0.95em; border: none; transition: all 0.2s;
-  }
-  .btn-primary {
-    background: var(--primary); color: white;
-  }
-  .btn-primary:hover { background: #1557b0; }
-  .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
-  .btn-reset {
-    background: none; border: 1px solid var(--border); padding: 8px 16px;
-    border-radius: 8px; cursor: pointer; font-size: 0.85em; color: var(--text-secondary);
-  }
-  .btn-reset:hover { background: #f1f3f4; }
-  .loading {
-    text-align: center; padding: 40px; color: var(--text-secondary);
-  }
-  .loading .spinner {
-    width: 40px; height: 40px; border: 3px solid var(--border);
-    border-top-color: var(--primary); border-radius: 50%;
-    animation: spin 0.8s linear infinite; margin: 0 auto 16px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .success-msg {
-    background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px;
-    padding: 16px; text-align: center; color: #2e7d32; display: none;
-  }
-  .error-msg {
-    background: #fce4ec; border: 1px solid #ef9a9a; border-radius: 8px;
-    padding: 12px; color: #c62828; font-size: 0.9em; display: none;
-  }
+:root {
+  --primary: #1a73e8;
+  --primary-light: #e8f0fe;
+  --accent: #ff6d00;
+  --bg: #f8f9fa;
+  --card: #ffffff;
+  --border: #e0e0e0;
+  --text: #202124;
+  --text-secondary: #5f6368;
+  --success: #0d904f;
+  --radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6;
+}
+.container { max-width: 800px; margin: 0 auto; padding: 20px; }
+header {
+  background: linear-gradient(135deg, #1a237e, #1565c0);
+  color: white; padding: 32px 24px; border-radius: var(--radius);
+  margin-bottom: 24px; text-align: center;
+}
+header h1 { font-size: 1.6em; margin-bottom: 8px; }
+header p { opacity: 0.85; font-size: 0.95em; }
+.card {
+  background: var(--card); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 24px; margin-bottom: 16px;
+}
+.card h2 {
+  font-size: 1.15em; margin-bottom: 16px; display: flex;
+  align-items: center; gap: 8px;
+}
+.card h2 .badge {
+  font-size: 0.7em; background: var(--primary-light); color: var(--primary);
+  padding: 2px 8px; border-radius: 20px; font-weight: 500;
+}
+.form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.form-group { flex: 1; min-width: 140px; }
+.form-group label { display: block; font-size: 0.85em; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500; }
+.form-group input, .form-group select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: 8px; font-size: 0.95em; transition: border 0.2s;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none; border-color: var(--primary);
+}
+.package-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .package-grid { grid-template-columns: 1fr; } }
+.package-option {
+  border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 16px; cursor: pointer; transition: all 0.2s; position: relative;
+}
+.package-option:hover { border-color: var(--primary); background: var(--primary-light); }
+.package-option.selected { border-color: var(--primary); background: var(--primary-light); }
+.package-option h3 { font-size: 1em; margin-bottom: 4px; }
+.package-option .price { color: var(--accent); font-weight: 700; font-size: 1.1em; }
+.package-option .desc { font-size: 0.8em; color: var(--text-secondary); margin-top: 4px; }
+.category-header {
+  font-size: 0.95em; font-weight: 600; margin: 16px 0 8px;
+  padding-bottom: 4px; border-bottom: 2px solid var(--primary-light);
+  display: flex; align-items: center; gap: 6px;
+}
+.item-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.item-row {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-radius: 8px; transition: background 0.15s; cursor: pointer;
+}
+.item-row:hover { background: #f1f3f4; }
+.item-row input[type="checkbox"] {
+  width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+}
+.item-row .item-name { flex: 1; font-size: 0.9em; }
+.item-row .item-price { font-size: 0.85em; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.sticky-total {
+  position: sticky; bottom: 0; background: white;
+  border-top: 2px solid var(--primary); padding: 20px 24px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 10;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.total-label { font-size: 0.9em; color: var(--text-secondary); }
+.total-amount { font-size: 1.8em; font-weight: 700; color: var(--primary); }
+.total-range { font-size: 0.85em; color: var(--text-secondary); }
+.note {
+  font-size: 0.8em; color: var(--text-secondary); margin-top: 8px;
+  padding: 8px 12px; background: #fff8e1; border-radius: 8px;
+  border-left: 3px solid #ffc107;
+}
+.service-tag {
+  display: inline-block; background: #fce4ec; color: #c62828;
+  font-size: 0.7em; padding: 1px 6px; border-radius: 4px;
+  margin-left: 4px; font-weight: 500;
+}
+.btn {
+  padding: 12px 24px; border-radius: 8px; cursor: pointer;
+  font-size: 0.95em; border: none; transition: all 0.2s;
+}
+.btn-primary {
+  background: var(--primary); color: white;
+}
+.btn-primary:hover { background: #1557b0; }
+.btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+.btn-reset {
+  background: none; border: 1px solid var(--border); padding: 8px 16px;
+  border-radius: 8px; cursor: pointer; font-size: 0.85em; color: var(--text-secondary);
+}
+.btn-reset:hover { background: #f1f3f4; }
+.loading {
+  text-align: center; padding: 40px; color: var(--text-secondary);
+}
+.loading .spinner {
+  width: 40px; height: 40px; border: 3px solid var(--border);
+  border-top-color: var(--primary); border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.success-msg {
+  background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px;
+  padding: 16px; text-align: center; color: #2e7d32; display: none;
+}
+.error-msg {
+  background: #fce4ec; border: 1px solid #ef9a9a; border-radius: 8px;
+  padding: 12px; color: #c62828; font-size: 0.9em; display: none;
+}
+.factor-display {
+  font-size: 0.8em; color: var(--primary); margin-top: 8px;
+  padding: 6px 12px; background: var(--primary-light); border-radius: 8px;
+  display: none;
+}
 </style>
 </head>
 <body>
@@ -153,17 +158,18 @@
   <div class="form-row">
     <div class="form-group">
       <label>船隻長度（呎）</label>
-      <input type="number" id="boatLength" placeholder="例如 45" min="10" max="200" oninput="calculate()">
+      <input type="number" id="boatLength" placeholder="例如 45" min="10" max="200" oninput="onBoatInfoChange()">
     </div>
     <div class="form-group">
       <label>船齡（年）</label>
-      <input type="number" id="boatAge" placeholder="例如 15" min="0" max="60" oninput="calculate()">
+      <input type="number" id="boatAge" placeholder="例如 15" min="0" max="60" oninput="onBoatInfoChange()">
     </div>
     <div class="form-group">
       <label>船隻估值（HKD 萬）</label>
-      <input type="number" id="boatValue" placeholder="例如 100" min="1" oninput="calculate()">
+      <input type="number" id="boatValue" placeholder="例如 100" min="1" oninput="onBoatInfoChange()">
     </div>
   </div>
+  <div class="factor-display" id="factorDisplay"></div>
 </div>
 
 <!-- 動態生成區域 -->
@@ -238,6 +244,82 @@ const categoryIcons = {
   'B7 升級改裝': '📡', 'B8 代辦服務': '🤝',
 };
 
+// ==================== 新增：船齡 Factor ====================
+function getAgeFactor() {
+  const age = parseFloat(document.getElementById('boatAge').value) || 0;
+  if (age <= 5)  return 1.0;
+  if (age <= 15) return 1.15;
+  if (age <= 25) return 1.3;
+  return 1.5;
+}
+
+function getLengthFactor() {
+  const len = parseFloat(document.getElementById('boatLength').value) || 40;
+  return Math.max(0.7, Math.min(2.0, len / 40));
+}
+
+// 當船資料變更時，更新 factor 顯示 + 重新計算所有價格
+function onBoatInfoChange() {
+  const lf = getLengthFactor();
+  const af = getAgeFactor();
+  const len = parseFloat(document.getElementById('boatLength').value) || 0;
+  const age = parseFloat(document.getElementById('boatAge').value) || 0;
+  const display = document.getElementById('factorDisplay');
+  if (len > 0 || age > 0) {
+    display.style.display = 'block';
+    let parts = [];
+    if (len > 0) parts.push('船長係數 ' + lf.toFixed(2) + '×');
+    if (age > 0) parts.push('船齡係數 ' + af.toFixed(2) + '×');
+    if (len > 0 && age > 0) parts.push('綜合 ' + (lf * af).toFixed(2) + '×');
+    display.textContent = '📊 ' + parts.join('　|　');
+  } else {
+    display.style.display = 'none';
+  }
+  updateDisplayedPrices();
+  calculate();
+}
+
+// ==================== 更新每行顯示價格 ====================
+function updateDisplayedPrices() {
+  const lf = getLengthFactor();
+  const af = getAgeFactor();
+
+  // 更新套餐卡片價格
+  document.querySelectorAll('.package-option[data-min]').forEach(el => {
+    const baseMin = parseInt(el.dataset.min) || 0;
+    const baseMax = parseInt(el.dataset.max) || 0;
+    const adjustLen = el.dataset.adjust === 'true';
+    const adjustAge = el.dataset.adjustAge === 'true';
+    const fLen = adjustLen ? lf : 1;
+    const fAge = adjustAge ? af : 1;
+    const adjMin = Math.round(baseMin * fLen * fAge);
+    const adjMax = Math.round(baseMax * fLen * fAge);
+    const priceEl = el.querySelector('.price');
+    if (priceEl) priceEl.textContent = '~$' + adjMin.toLocaleString() + ' – $' + adjMax.toLocaleString();
+  });
+
+  // 更新維修項目每行價格
+  document.querySelectorAll('#itemsArea .item-row').forEach(row => {
+    const cb = row.querySelector('input[type="checkbox"]');
+    if (!cb) return;
+    const baseMin = parseInt(cb.dataset.min) || 0;
+    const baseMax = parseInt(cb.dataset.max) || 0;
+    const adjustLen = cb.dataset.adjust === 'true';
+    const adjustAge = cb.dataset.adjustAge === 'true';
+    const fLen = adjustLen ? lf : 1;
+    const fAge = adjustAge ? af : 1;
+    const adjMin = Math.round(baseMin * fLen * fAge);
+    const adjMax = Math.round(baseMax * fLen * fAge);
+    const priceEl = row.querySelector('.item-price');
+    if (priceEl) {
+      priceEl.textContent = adjMin === adjMax
+        ? '$' + adjMin.toLocaleString()
+        : '$' + adjMin.toLocaleString() + '–$' + adjMax.toLocaleString();
+    }
+  });
+}
+
+// ==================== 載入數據 ====================
 async function loadPrices() {
   try {
     const res = await fetch(`${WORKER_URL}/api/prices`);
@@ -254,68 +336,98 @@ async function loadPrices() {
   }
 }
 
+// ==================== 渲染所有區域 ====================
 function renderAll() {
   const basics = priceData.filter(i => i.category === '基本費用');
   const pkgs = priceData.filter(i => i.category === 'A 套餐');
   const repairs = priceData.filter(i => !['A 套餐', '基本費用'].includes(i.category));
 
   // 基本費用
-  let bHtml = '<div class="card"><h2>\ud83d\udea2 通關及基本費用 <span class="badge">必需</span></h2><div class="item-grid">';
+  let bHtml = '<div class="card"><h2>🚢 通關及基本費用 <span class="badge">必需</span></h2><div class="item-grid">';
   basics.forEach((item, i) => {
     const isInsurance = item.name.includes('保險') || item.name.includes('保證');
     const isMandatory = item.mandatory;
-    const priceText = item.fixed ? `$${item.min.toLocaleString()}` : (isInsurance ? '<span id="insurancePrice">按船值計算</span>' : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`);
-    bHtml += `<label class="item-row"><input type="checkbox" data-idx="base-${i}" data-min="${item.min}" data-max="${item.max}" data-adjust="${item.adjustByLength}" data-insurance="${isInsurance}" ${isMandatory ? 'checked disabled' : 'checked'} onchange="calculate()"><span class="item-name">${item.name}</span><span class="item-price">${priceText}</span></label>`;
+    const priceText = item.fixed
+      ? `$${item.min.toLocaleString()}`
+      : (isInsurance ? '<span id="insurancePrice">按船值計算</span>' : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`);
+    bHtml += `<label class="item-row">
+      <input type="checkbox" data-idx="base-${i}" data-min="${item.min}" data-max="${item.max}"
+        data-adjust="${item.adjustByLength}" data-adjust-age="${item.adjustByAge || false}"
+        data-insurance="${isInsurance}" ${isMandatory ? 'checked disabled' : 'checked'} onchange="calculate()">
+      <span class="item-name">${item.name}</span>
+      <span class="item-price">${priceText}</span>
+    </label>`;
   });
   bHtml += '</div>';
   bHtml += '<div class="note">⚠️ 通關費為必需費用，不可取消</div></div>';
   document.getElementById('baseCostArea').innerHTML = bHtml;
 
-  // 套餐
-  let pHtml = '<div class="card"><h2>\ud83d\udce6 套餐選擇（快速估算）</h2><div class="package-grid">';
+  // 套餐（加 data-adjust-age）
+  let pHtml = '<div class="card"><h2>📦 套餐選擇（快速估算）</h2><div class="package-grid">';
   pkgs.forEach(pkg => {
     const key = pkg.name.split(' ')[0];
-    pHtml += `<label class="package-option" id="pkg-${key}" onclick="selectPackage('${key}', ${pkg.min}, ${pkg.max}, '${pkg.notes}')"><h3>${pkg.name}</h3><div class="price">~$${pkg.min.toLocaleString()} – $${pkg.max.toLocaleString()}</div><div class="desc">${pkg.notes || ''}</div></label>`;
+    pHtml += `<label class="package-option" id="pkg-${key}"
+      data-min="${pkg.min}" data-max="${pkg.max}"
+      data-adjust="${pkg.adjustByLength}" data-adjust-age="${pkg.adjustByAge || false}"
+      onclick="selectPackage('${key}', ${pkg.min}, ${pkg.max}, '${(pkg.notes || '').replace(/'/g, "\\'")}'', ${pkg.adjustByLength || false}, ${pkg.adjustByAge || false})">
+      <h3>${pkg.name}</h3>
+      <div class="price">~$${pkg.min.toLocaleString()} – $${pkg.max.toLocaleString()}</div>
+      <div class="desc">${pkg.notes || ''}</div>
+    </label>`;
   });
-  pHtml += `<label class="package-option" id="pkg-A4" onclick="selectPackage('A4', 0, 0, '')"><h3>A4 自己揀項目</h3><div class="price">自訂</div><div class="desc">按下方清單逐項選擇</div></label>`;
+  pHtml += `<label class="package-option" id="pkg-A4" onclick="selectPackage('A4', 0, 0, '', false, false)">
+    <h3>A4 自己揀項目</h3>
+    <div class="price">自訂</div>
+    <div class="desc">按下方清單逐項選擇</div>
+  </label>`;
   pHtml += '</div></div>';
   document.getElementById('packageArea').innerHTML = pHtml;
 
-  // 維修項目
+  // 維修項目（加 data-adjust-age）
   const cats = [...new Set(repairs.map(i => i.category))];
-  let rHtml = '<div class="card"><h2>\ud83d\udd27 維修項目明細（可逐項加減）</h2>';
+  let rHtml = '<div class="card"><h2>🔧 維修項目明細（可逐項加減）</h2>';
   cats.forEach(cat => {
-    const icon = categoryIcons[cat] || '\ud83d\udd27';
+    const icon = categoryIcons[cat] || '🔧';
     const tag = cat.includes('代辦') ? ' <span class="service-tag">省心</span>' : '';
     rHtml += `<div class="category-header">${icon} ${cat}${tag}</div><div class="item-grid">`;
     repairs.filter(i => i.category === cat).forEach((item, i) => {
-      const priceText = item.min === item.max ? `$${item.min.toLocaleString()}` : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`;
-      rHtml += `<label class="item-row"><input type="checkbox" data-min="${item.min}" data-max="${item.max}" data-adjust="${item.adjustByLength}" data-name="${item.name}" onchange="calculate()"><span class="item-name">${item.name}</span><span class="item-price">${priceText}</span></label>`;
+      const priceText = item.min === item.max
+        ? `$${item.min.toLocaleString()}`
+        : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`;
+      rHtml += `<label class="item-row">
+        <input type="checkbox" data-min="${item.min}" data-max="${item.max}"
+          data-adjust="${item.adjustByLength}" data-adjust-age="${item.adjustByAge || false}"
+          data-name="${item.name}" onchange="calculate()">
+        <span class="item-name">${item.name}</span>
+        <span class="item-price">${priceText}</span>
+      </label>`;
     });
     rHtml += '</div>';
   });
   rHtml += '</div>';
   document.getElementById('itemsArea').innerHTML = rHtml;
+
+  // 渲染完後即時更新價格顯示
+  updateDisplayedPrices();
 }
 
-function selectPackage(key, min, max, notes) {
+// ==================== 套餐選擇（新增 adjustByAge 參數）====================
+function selectPackage(key, min, max, notes, adjustByLength, adjustByAge) {
   document.querySelectorAll('.package-option').forEach(el => el.classList.remove('selected'));
   const el = document.getElementById('pkg-' + key);
   if (el) el.classList.add('selected');
-  selectedPackage = key === 'A4' ? null : { key, min, max, notes };
+  selectedPackage = key === 'A4' ? null : { key, min, max, notes, adjustByLength, adjustByAge };
   // uncheck all repair items when choosing a package
   document.querySelectorAll('#itemsArea input[type="checkbox"]').forEach(cb => cb.checked = false);
   calculate();
 }
 
-function getLengthFactor() {
-  const len = parseFloat(document.getElementById('boatLength').value) || 40;
-  return Math.max(0.7, Math.min(2.0, len / 40));
-}
-
+// ==================== 計算總價（已加船齡 factor）====================
 function calculate() {
   let minTotal = 0, maxTotal = 0, itemCount = 0;
   const val = parseFloat(document.getElementById('boatValue').value) || 0;
+  const lf = getLengthFactor();
+  const af = getAgeFactor();
 
   // base costs
   document.querySelectorAll('#baseCostArea input[type="checkbox"]').forEach(cb => {
@@ -332,21 +444,23 @@ function calculate() {
     }
   });
 
-  // package
+  // package（套用船長 + 船齡 factor）
   if (selectedPackage) {
-    const f = getLengthFactor();
-    minTotal += Math.round(selectedPackage.min * f);
-    maxTotal += Math.round(selectedPackage.max * f);
+    const pkgLf = selectedPackage.adjustByLength ? lf : 1;
+    const pkgAf = selectedPackage.adjustByAge ? af : 1;
+    minTotal += Math.round(selectedPackage.min * pkgLf * pkgAf);
+    maxTotal += Math.round(selectedPackage.max * pkgLf * pkgAf);
     itemCount += 1;
   }
 
-  // individual items
+  // individual items（套用船長 + 船齡 factor）
   document.querySelectorAll('#itemsArea input[type="checkbox"]:checked').forEach(cb => {
     const min = parseInt(cb.dataset.min) || 0;
     const max = parseInt(cb.dataset.max) || 0;
-    const f = cb.dataset.adjust === 'true' ? getLengthFactor() : 1;
-    minTotal += Math.round(min * f);
-    maxTotal += Math.round(max * f);
+    const itemLf = cb.dataset.adjust === 'true' ? lf : 1;
+    const itemAf = cb.dataset.adjustAge === 'true' ? af : 1;
+    minTotal += Math.round(min * itemLf * itemAf);
+    maxTotal += Math.round(max * itemLf * itemAf);
     itemCount++;
   });
 
@@ -360,6 +474,7 @@ function calculate() {
   window._estimateMax = maxTotal;
 }
 
+// ==================== 輔助函數 ====================
 function getSelectedItemNames() {
   const names = [];
   if (selectedPackage) names.push(selectedPackage.key + ' 套餐');
@@ -389,6 +504,8 @@ async function submitQuote() {
     boatLength: parseFloat(document.getElementById('boatLength').value) || null,
     boatAge: parseFloat(document.getElementById('boatAge').value) || null,
     boatValue: parseFloat(document.getElementById('boatValue').value) || null,
+    lengthFactor: getLengthFactor(),
+    ageFactor: getAgeFactor(),
     package: selectedPackage ? selectedPackage.key + ' ' + (selectedPackage.notes || '').split('+')[0] : null,
     selectedItems: getSelectedItemNames(),
     estimateMin: window._estimateMin || 0,
@@ -425,6 +542,8 @@ function resetAll() {
   document.getElementById('boatLength').value = '';
   document.getElementById('boatAge').value = '';
   document.getElementById('boatValue').value = '';
+  document.getElementById('factorDisplay').style.display = 'none';
+  updateDisplayedPrices();
   calculate();
 }
 
