@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>港船北上｜珠海維修價目估算計算機</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --accent: #ff6d00;
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --border: #e0e0e0;
+    --text: #202124;
+    --text-secondary: #5f6368;
+    --success: #0d904f;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+  }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  header {
+    background: linear-gradient(135deg, #1a237e, #1565c0);
+    color: white; padding: 32px 24px; border-radius: var(--radius);
+    margin-bottom: 24px; text-align: center;
+  }
+  header h1 { font-size: 1.6em; margin-bottom: 8px; }
+  header p { opacity: 0.85; font-size: 0.95em; }
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 24px; margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 1.15em; margin-bottom: 16px; display: flex;
+    align-items: center; gap: 8px;
+  }
+  .card h2 .badge {
+    font-size: 0.7em; background: var(--primary-light); color: var(--primary);
+    padding: 2px 8px; border-radius: 20px; font-weight: 500;
+  }
+  .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .form-group { flex: 1; min-width: 140px; }
+  .form-group label { display: block; font-size: 0.85em; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 0.95em; transition: border 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none; border-color: var(--primary);
+  }
+  .package-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .package-grid { grid-template-columns: 1fr; } }
+  .package-option {
+    border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 16px; cursor: pointer; transition: all 0.2s; position: relative;
+  }
+  .package-option:hover { border-color: var(--primary); background: var(--primary-light); }
+  .package-option.selected { border-color: var(--primary); background: var(--primary-light); }
+  .package-option h3 { font-size: 1em; margin-bottom: 4px; }
+  .package-option .price { color: var(--accent); font-weight: 700; font-size: 1.1em; }
+  .package-option .desc { font-size: 0.8em; color: var(--text-secondary); margin-top: 4px; }
+  .category-header {
+    font-size: 0.95em; font-weight: 600; margin: 16px 0 8px;
+    padding-bottom: 4px; border-bottom: 2px solid var(--primary-light);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .item-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .item-row {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border-radius: 8px; transition: background 0.15s; cursor: pointer;
+  }
+  .item-row:hover { background: #f1f3f4; }
+  .item-row input[type="checkbox"] {
+    width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+  }
+  .item-row .item-name { flex: 1; font-size: 0.9em; }
+  .item-row .item-price { font-size: 0.85em; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .sticky-total {
+    position: sticky; bottom: 0; background: white;
+    border-top: 2px solid var(--primary); padding: 20px 24px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .total-label { font-size: 0.9em; color: var(--text-secondary); }
+  .total-amount { font-size: 1.8em; font-weight: 700; color: var(--primary); }
+  .total-range { font-size: 0.85em; color: var(--text-secondary); }
+  .note {
+    font-size: 0.8em; color: var(--text-secondary); margin-top: 8px;
+    padding: 8px 12px; background: #fff8e1; border-radius: 8px;
+    border-left: 3px solid #ffc107;
+  }
+  .service-tag {
+    display: inline-block; background: #fce4ec; color: #c62828;
+    font-size: 0.7em; padding: 1px 6px; border-radius: 4px;
+    margin-left: 4px; font-weight: 500;
+  }
+  .btn {
+    padding: 12px 24px; border-radius: 8px; cursor: pointer;
+    font-size: 0.95em; border: none; transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--primary); color: white;
+  }
+  .btn-primary:hover { background: #1557b0; }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+  .btn-reset {
+    background: none; border: 1px solid var(--border); padding: 8px 16px;
+    border-radius: 8px; cursor: pointer; font-size: 0.85em; color: var(--text-secondary);
+  }
+  .btn-reset:hover { background: #f1f3f4; }
+  .loading {
+    text-align: center; padding: 40px; color: var(--text-secondary);
+  }
+  .loading .spinner {
+    width: 40px; height: 40px; border: 3px solid var(--border);
+    border-top-color: var(--primary); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .success-msg {
+    background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px;
+    padding: 16px; text-align: center; color: #2e7d32; display: none;
+  }
+  .error-msg {
+    background: #fce4ec; border: 1px solid #ef9a9a; border-radius: 8px;
+    padding: 12px; color: #c62828; font-size: 0.9em; display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>🛥️ 港船北上｜珠海維修價目估算</h1>
+  <p>所有價格為 HKD 初步估算，實際報價需視船況、材料及工期而定（浮動 ±20%）</p>
+</header>
+
+<div id="loadingArea" class="loading">
+  <div class="spinner"></div>
+  <p>正在讀取最新價目...</p>
+</div>
+
+<div id="mainContent" style="display:none">
+
+<!-- 船隻資料 -->
+<div class="card">
+  <h2>📋 船隻基本資料</h2>
+  <div class="form-row">
+    <div class="form-group">
+      <label>船隻長度（呎）</label>
+      <input type="number" id="boatLength" placeholder="例如 45" min="10" max="200" oninput="calculate()">
+    </div>
+    <div class="form-group">
+      <label>船齡（年）</label>
+      <input type="number" id="boatAge" placeholder="例如 15" min="0" max="60" oninput="calculate()">
+    </div>
+    <div class="form-group">
+      <label>船隻估值（HKD 萬）</label>
+      <input type="number" id="boatValue" placeholder="例如 100" min="1" oninput="calculate()">
+    </div>
+  </div>
+</div>
+
+<!-- 動態生成區域 -->
+<div id="baseCostArea"></div>
+<div id="packageArea"></div>
+<div id="itemsArea"></div>
+
+<!-- 客戶資料 + 提交 -->
+<div class="card" id="submitCard">
+  <h2>📩 索取報價 / 儲存估算</h2>
+  <div class="form-row">
+    <div class="form-group">
+      <label>姓名 *</label>
+      <input type="text" id="clientName" placeholder="你嘅名稱">
+    </div>
+    <div class="form-group">
+      <label>電話 / WhatsApp *</label>
+      <input type="tel" id="clientPhone" placeholder="例如 91234567">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>電郵（選填）</label>
+      <input type="email" id="clientEmail" placeholder="email@example.com">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>備註（選填）</label>
+      <input type="text" id="clientNotes" placeholder="其他要求或問題">
+    </div>
+  </div>
+  <div style="margin-top:12px; display:flex; gap:12px; align-items:center;">
+    <button class="btn btn-primary" id="submitBtn" onclick="submitQuote()">📨 提交報價申請</button>
+    <span id="submitStatus" style="font-size:0.85em; color:var(--text-secondary);"></span>
+  </div>
+  <div class="success-msg" id="successMsg">
+    ✅ 報價已提交！我們會在 24 小時內透過 WhatsApp 聯絡你確認細節。
+  </div>
+  <div class="error-msg" id="errorMsg"></div>
+</div>
+
+</div><!-- /mainContent -->
+
+<!-- 固定底部總計 -->
+<div class="sticky-total" id="totalBar" style="display:none">
+  <div>
+    <div class="total-label">預估總費用（HKD）</div>
+    <div class="total-amount" id="totalAmount">$0</div>
+    <div class="total-range" id="totalRange">範圍：$0 – $0</div>
+  </div>
+  <div style="text-align:right">
+    <div class="total-label" id="itemCount">已選 0 個維修項目</div>
+    <button class="btn-reset" onclick="resetAll()">重設所有選項</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ============ 配置: 將下面 URL 改為你嘅 Cloudflare Worker URL ============
+const WORKER_URL = 'https://boat-repair-api.bill-lau-project.workers.dev';
+// ==========================================================================
+
+let priceData = [];
+let selectedPackage = null;
+const categoryIcons = {
+  '基本費用': '🚢', 'A 套餐': '📦',
+  'B1 外觀翻新': '🎨', 'B2 防水與結構': '🛡️',
+  'B3 內裝質感': '🪑', 'B4 機電與可靠度': '⚡',
+  'B5 五金與功能性': '🔩', 'B6 清潔・除味・防霉': '🧹',
+  'B7 升級改裝': '📡', 'B8 代辦服務': '🤝',
+};
+
+async function loadPrices() {
+  try {
+    const res = await fetch(`${WORKER_URL}/api/prices`);
+    if (!res.ok) throw new Error('Failed to load prices');
+    priceData = await res.json();
+    renderAll();
+    document.getElementById('loadingArea').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'block';
+    document.getElementById('totalBar').style.display = 'flex';
+    calculate();
+  } catch (err) {
+    document.getElementById('loadingArea').innerHTML =
+      '<p style="color:#c62828">❗ 無法讀取價目數據。請檢查 WORKER_URL 設定。<br><small>' + err.message + '</small></p>';
+  }
+}
+
+function renderAll() {
+  const basics = priceData.filter(i => i.category === '基本費用');
+  const pkgs = priceData.filter(i => i.category === 'A 套餐');
+  const repairs = priceData.filter(i => !['A 套餐', '基本費用'].includes(i.category));
+
+  // 基本費用
+  let bHtml = '<div class="card"><h2>\ud83d\udea2 通關及基本費用 <span class="badge">必需</span></h2><div class="item-grid">';
+  basics.forEach((item, i) => {
+    const isInsurance = item.name.includes('保險') || item.name.includes('保證');
+    const isMandatory = item.mandatory;
+    const priceText = item.fixed ? `$${item.min.toLocaleString()}` : (isInsurance ? '<span id="insurancePrice">按船值計算</span>' : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`);
+    bHtml += `<label class="item-row"><input type="checkbox" data-idx="base-${i}" data-min="${item.min}" data-max="${item.max}" data-adjust="${item.adjustByLength}" data-insurance="${isInsurance}" ${isMandatory ? 'checked disabled' : 'checked'} onchange="calculate()"><span class="item-name">${item.name}</span><span class="item-price">${priceText}</span></label>`;
+  });
+  bHtml += '</div>';
+  bHtml += '<div class="note">⚠️ 通關費為必需費用，不可取消</div></div>';
+  document.getElementById('baseCostArea').innerHTML = bHtml;
+
+  // 套餐
+  let pHtml = '<div class="card"><h2>\ud83d\udce6 套餐選擇（快速估算）</h2><div class="package-grid">';
+  pkgs.forEach(pkg => {
+    const key = pkg.name.split(' ')[0];
+    pHtml += `<label class="package-option" id="pkg-${key}" onclick="selectPackage('${key}', ${pkg.min}, ${pkg.max}, '${pkg.notes}')"><h3>${pkg.name}</h3><div class="price">~$${pkg.min.toLocaleString()} – $${pkg.max.toLocaleString()}</div><div class="desc">${pkg.notes || ''}</div></label>`;
+  });
+  pHtml += `<label class="package-option" id="pkg-A4" onclick="selectPackage('A4', 0, 0, '')"><h3>A4 自己揀項目</h3><div class="price">自訂</div><div class="desc">按下方清單逐項選擇</div></label>`;
+  pHtml += '</div></div>';
+  document.getElementById('packageArea').innerHTML = pHtml;
+
+  // 維修項目
+  const cats = [...new Set(repairs.map(i => i.category))];
+  let rHtml = '<div class="card"><h2>\ud83d\udd27 維修項目明細（可逐項加減）</h2>';
+  cats.forEach(cat => {
+    const icon = categoryIcons[cat] || '\ud83d\udd27';
+    const tag = cat.includes('代辦') ? ' <span class="service-tag">省心</span>' : '';
+    rHtml += `<div class="category-header">${icon} ${cat}${tag}</div><div class="item-grid">`;
+    repairs.filter(i => i.category === cat).forEach((item, i) => {
+      const priceText = item.min === item.max ? `$${item.min.toLocaleString()}` : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`;
+      rHtml += `<label class="item-row"><input type="checkbox" data-min="${item.min}" data-max="${item.max}" data-adjust="${item.adjustByLength}" data-name="${item.name}" onchange="calculate()"><span class="item-name">${item.name}</span><span class="item-price">${priceText}</span></label>`;
+    });
+    rHtml += '</div>';
+  });
+  rHtml += '</div>';
+  document.getElementById('itemsArea').innerHTML = rHtml;
+}
+
+function selectPackage(key, min, max, notes) {
+  document.querySelectorAll('.package-option').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById('pkg-' + key);
+  if (el) el.classList.add('selected');
+  selectedPackage = key === 'A4' ? null : { key, min, max, notes };
+  // uncheck all repair items when choosing a package
+  document.querySelectorAll('#itemsArea input[type="checkbox"]').forEach(cb => cb.checked = false);
+  calculate();
+}
+
+function getLengthFactor() {
+  const len = parseFloat(document.getElementById('boatLength').value) || 40;
+  return Math.max(0.7, Math.min(2.0, len / 40));
+}
+
+function calculate() {
+  let minTotal = 0, maxTotal = 0, itemCount = 0;
+  const val = parseFloat(document.getElementById('boatValue').value) || 0;
+
+  // base costs
+  document.querySelectorAll('#baseCostArea input[type="checkbox"]').forEach(cb => {
+    if (!cb.checked) return;
+    if (cb.dataset.insurance === 'true') {
+      const ins = val > 0 ? val * 10000 * 0.001 : 0;
+      minTotal += ins;
+      maxTotal += ins;
+      const priceEl = document.getElementById('insurancePrice');
+      if (priceEl) priceEl.textContent = val > 0 ? '$' + ins.toLocaleString() + '/月' : '按船值計算';
+    } else {
+      minTotal += parseInt(cb.dataset.min) || 0;
+      maxTotal += parseInt(cb.dataset.max) || 0;
+    }
+  });
+
+  // package
+  if (selectedPackage) {
+    const f = getLengthFactor();
+    minTotal += Math.round(selectedPackage.min * f);
+    maxTotal += Math.round(selectedPackage.max * f);
+    itemCount += 1;
+  }
+
+  // individual items
+  document.querySelectorAll('#itemsArea input[type="checkbox"]:checked').forEach(cb => {
+    const min = parseInt(cb.dataset.min) || 0;
+    const max = parseInt(cb.dataset.max) || 0;
+    const f = cb.dataset.adjust === 'true' ? getLengthFactor() : 1;
+    minTotal += Math.round(min * f);
+    maxTotal += Math.round(max * f);
+    itemCount++;
+  });
+
+  const mid = Math.round((minTotal + maxTotal) / 2);
+  document.getElementById('totalAmount').textContent = '$' + mid.toLocaleString();
+  document.getElementById('totalRange').textContent = '範圍：$' + minTotal.toLocaleString() + ' – $' + maxTotal.toLocaleString();
+  document.getElementById('itemCount').textContent = '已選 ' + itemCount + ' 個維修項目';
+
+  // store for submission
+  window._estimateMin = minTotal;
+  window._estimateMax = maxTotal;
+}
+
+function getSelectedItemNames() {
+  const names = [];
+  if (selectedPackage) names.push(selectedPackage.key + ' 套餐');
+  document.querySelectorAll('#itemsArea input[type="checkbox"]:checked').forEach(cb => {
+    if (cb.dataset.name) names.push(cb.dataset.name);
+  });
+  return names.join(', ');
+}
+
+async function submitQuote() {
+  const name = document.getElementById('clientName').value.trim();
+  const phone = document.getElementById('clientPhone').value.trim();
+  if (!name || !phone) {
+    alert('請填寫姓名和電話');
+    return;
+  }
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  document.getElementById('submitStatus').textContent = '提交中...';
+  document.getElementById('successMsg').style.display = 'none';
+  document.getElementById('errorMsg').style.display = 'none';
+
+  const payload = {
+    name,
+    phone,
+    email: document.getElementById('clientEmail').value.trim() || null,
+    boatLength: parseFloat(document.getElementById('boatLength').value) || null,
+    boatAge: parseFloat(document.getElementById('boatAge').value) || null,
+    boatValue: parseFloat(document.getElementById('boatValue').value) || null,
+    package: selectedPackage ? selectedPackage.key + ' ' + (selectedPackage.notes || '').split('+')[0] : null,
+    selectedItems: getSelectedItemNames(),
+    estimateMin: window._estimateMin || 0,
+    estimateMax: window._estimateMax || 0,
+    notes: document.getElementById('clientNotes').value.trim() || null,
+  };
+
+  try {
+    const res = await fetch(`${WORKER_URL}/api/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Submit failed');
+    }
+    document.getElementById('submitStatus').textContent = '';
+    document.getElementById('successMsg').style.display = 'block';
+  } catch (err) {
+    document.getElementById('submitStatus').textContent = '';
+    const errEl = document.getElementById('errorMsg');
+    errEl.textContent = '❗ 提交失敗：' + err.message;
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function resetAll() {
+  selectedPackage = null;
+  document.querySelectorAll('.package-option').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('#itemsArea input[type="checkbox"]').forEach(cb => cb.checked = false);
+  document.getElementById('boatLength').value = '';
+  document.getElementById('boatAge').value = '';
+  document.getElementById('boatValue').value = '';
+  calculate();
+}
+
+// 初始化
+loadPrices();
+</script>
+</body>
+</html>
