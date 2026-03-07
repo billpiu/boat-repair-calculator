@@ -26,10 +26,21 @@ body {
 header {
   background: linear-gradient(135deg, #1a237e, #1565c0);
   color: white; padding: 32px 24px; border-radius: var(--radius);
-  margin-bottom: 24px; text-align: center;
+  margin-bottom: 24px; text-align: center; position: relative;
 }
 header h1 { font-size: 1.6em; margin-bottom: 8px; }
 header p { opacity: 0.85; font-size: 0.95em; }
+.lang-switcher {
+  position: absolute; top: 12px; right: 16px;
+  display: flex; gap: 4px;
+}
+.lang-btn {
+  background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4);
+  color: white; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  font-size: 0.8em; transition: all 0.2s;
+}
+.lang-btn:hover { background: rgba(255,255,255,0.35); }
+.lang-btn.active { background: white; color: #1a237e; font-weight: 600; }
 .card {
   background: var(--card); border-radius: var(--radius);
   border: 1px solid var(--border); padding: 24px; margin-bottom: 16px;
@@ -103,9 +114,7 @@ header p { opacity: 0.85; font-size: 0.95em; }
   padding: 12px 24px; border-radius: 8px; cursor: pointer;
   font-size: 0.95em; border: none; transition: all 0.2s;
 }
-.btn-primary {
-  background: var(--primary); color: white;
-}
+.btn-primary { background: var(--primary); color: white; }
 .btn-primary:hover { background: #1557b0; }
 .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
 .btn-reset {
@@ -113,9 +122,7 @@ header p { opacity: 0.85; font-size: 0.95em; }
   border-radius: 8px; cursor: pointer; font-size: 0.85em; color: var(--text-secondary);
 }
 .btn-reset:hover { background: #f1f3f4; }
-.loading {
-  text-align: center; padding: 40px; color: var(--text-secondary);
-}
+.loading { text-align: center; padding: 40px; color: var(--text-secondary); }
 .loading .spinner {
   width: 40px; height: 40px; border: 3px solid var(--border);
   border-top-color: var(--primary); border-radius: 50%;
@@ -141,101 +148,240 @@ header p { opacity: 0.85; font-size: 0.95em; }
 <div class="container">
 
 <header>
-  <h1>🛥️ 港船北上｜珠海維修價目估算</h1>
-  <p>所有價格為 HKD 初步估算，實際報價需視船況、材料及工期而定（浮動 ±20%）</p>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('zh-Hant')">繁</button>
+    <button class="lang-btn" onclick="setLang('zh-Hans')">簡</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+  </div>
+  <h1 id="headerTitle">🛥️ 港船北上｜珠海維修價目估算</h1>
+  <p id="headerDesc">所有價格為 HKD 初步估算，實際報價需視船況、材料及工期而定（浮動 ±20%）</p>
 </header>
 
 <div id="loadingArea" class="loading">
   <div class="spinner"></div>
-  <p>正在讀取最新價目...</p>
+  <p id="loadingText">正在讀取最新價目...</p>
 </div>
 
 <div id="mainContent" style="display:none">
 
-<!-- 船隻資料 -->
 <div class="card">
-  <h2>📋 船隻基本資料</h2>
+  <h2 id="boatInfoTitle">📋 船隻基本資料</h2>
   <div class="form-row">
     <div class="form-group">
-      <label>船隻長度（呎）</label>
-      <input type="number" id="boatLength" placeholder="例如 45" min="10" max="200" oninput="onBoatInfoChange()">
+      <label id="lblLength">船隻長度（呎）</label>
+      <input type="number" id="boatLength" min="10" max="200" oninput="onBoatInfoChange()">
     </div>
     <div class="form-group">
-      <label>船齡（年）</label>
-      <input type="number" id="boatAge" placeholder="例如 15" min="0" max="60" oninput="onBoatInfoChange()">
+      <label id="lblAge">船齡（年）</label>
+      <input type="number" id="boatAge" min="0" max="60" oninput="onBoatInfoChange()">
     </div>
     <div class="form-group">
-      <label>船隻估值（HKD 萬）</label>
-      <input type="number" id="boatValue" placeholder="例如 100" min="1" oninput="onBoatInfoChange()">
+      <label id="lblValue">船隻估值（HKD 萬）</label>
+      <input type="number" id="boatValue" min="1" oninput="onBoatInfoChange()">
     </div>
   </div>
   <div class="factor-display" id="factorDisplay"></div>
 </div>
 
-<!-- 動態生成區域 -->
 <div id="baseCostArea"></div>
 <div id="packageArea"></div>
 <div id="itemsArea"></div>
 
-<!-- 客戶資料 + 提交 -->
 <div class="card" id="submitCard">
-  <h2>📩 索取報價 / 儲存估算</h2>
+  <h2 id="submitTitle">📩 索取報價 / 儲存估算</h2>
   <div class="form-row">
     <div class="form-group">
-      <label>姓名 *</label>
-      <input type="text" id="clientName" placeholder="你嘅名稱">
+      <label id="lblName">姓名 *</label>
+      <input type="text" id="clientName">
     </div>
     <div class="form-group">
-      <label>電話 / WhatsApp *</label>
-      <input type="tel" id="clientPhone" placeholder="例如 91234567">
-    </div>
-  </div>
-  <div class="form-row">
-    <div class="form-group">
-      <label>電郵（選填）</label>
-      <input type="email" id="clientEmail" placeholder="email@example.com">
+      <label id="lblPhone">電話 / WhatsApp *</label>
+      <input type="tel" id="clientPhone">
     </div>
   </div>
   <div class="form-row">
     <div class="form-group">
-      <label>備註（選填）</label>
-      <input type="text" id="clientNotes" placeholder="其他要求或問題">
+      <label id="lblEmail">電郵（選填）</label>
+      <input type="email" id="clientEmail">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label id="lblNotes">備註（選填）</label>
+      <input type="text" id="clientNotes">
     </div>
   </div>
   <div style="margin-top:12px; display:flex; gap:12px; align-items:center;">
     <button class="btn btn-primary" id="submitBtn" onclick="submitQuote()">📨 提交報價申請</button>
     <span id="submitStatus" style="font-size:0.85em; color:var(--text-secondary);"></span>
   </div>
-  <div class="success-msg" id="successMsg">
-    ✅ 報價已提交！我們會在 24 小時內透過 WhatsApp 聯絡你確認細節。
-  </div>
+  <div class="success-msg" id="successMsg"></div>
   <div class="error-msg" id="errorMsg"></div>
 </div>
 
-</div><!-- /mainContent -->
+</div>
 
-<!-- 固定底部總計 -->
 <div class="sticky-total" id="totalBar" style="display:none">
   <div>
-    <div class="total-label">預估總費用（HKD）</div>
+    <div class="total-label" id="totalLabel">預估總費用（HKD）</div>
     <div class="total-amount" id="totalAmount">$0</div>
-    <div class="total-range" id="totalRange">範圍：$0 – $0</div>
+    <div class="total-range" id="totalRange"></div>
   </div>
   <div style="text-align:right">
-    <div class="total-label" id="itemCount">已選 0 個維修項目</div>
-    <button class="btn-reset" onclick="resetAll()">重設所有選項</button>
+    <div class="total-label" id="itemCount"></div>
+    <button class="btn-reset" onclick="resetAll()" id="resetBtn">重設所有選項</button>
   </div>
 </div>
 
-</div><!-- /container -->
+</div>
 
 <script>
-// ============ 配置: 將下面 URL 改為你嘅 Cloudflare Worker URL ============
 const WORKER_URL = 'https://boat-repair-api.bill-lau-project.workers.dev';
-// ==========================================================================
 
+// ==================== 翻譯字典 ====================
+const T = {
+  'zh-Hant': {
+    title: '🛥️ 港船北上｜珠海維修價目估算',
+    desc: '所有價格為 HKD 初步估算，實際報價需視船況、材料及工期而定（浮動 ±20%）',
+    loading: '正在讀取最新價目...',
+    boatInfo: '📋 船隻基本資料',
+    lblLength: '船隻長度（呎）',
+    lblAge: '船齡（年）',
+    lblValue: '船隻估值（HKD 萬）',
+    phLength: '例如 45',
+    phAge: '例如 15',
+    phValue: '例如 100',
+    factorLength: '船長係數',
+    factorAge: '船齡係數',
+    factorCombined: '綜合',
+    baseCostTitle: '🚢 通關及基本費用',
+    mandatory: '必需',
+    baseCostNote: '⚠️ 通關費為必需費用，不可取消',
+    insuranceCalc: '按船值計算',
+    packageTitle: '📦 套餐選擇（快速估算）',
+    customPkg: 'A4 自己揀項目',
+    customPkgPrice: '自訂',
+    customPkgDesc: '按下方清單逐項選擇',
+    itemsTitle: '🔧 維修項目明細（可逐項加減）',
+    serviceTag: '省心',
+    submitTitle: '📩 索取報價 / 儲存估算',
+    lblName: '姓名 *',
+    lblPhone: '電話 / WhatsApp *',
+    lblEmail: '電郵（選填）',
+    lblNotes: '備註（選填）',
+    phName: '你嘅名稱',
+    phPhone: '例如 91234567',
+    submitBtn: '📨 提交報價申請',
+    submitting: '提交中...',
+    successMsg: '✅ 報價已提交！我們會在 24 小時內透過 WhatsApp 聯絡你確認細節。',
+    submitFail: '❗ 提交失敗：',
+    alertFill: '請填寫姓名和電話',
+    totalLabel: '預估總費用（HKD）',
+    range: '範圍',
+    itemCount: (n) => '已選 ' + n + ' 個維修項目',
+    resetBtn: '重設所有選項',
+    loadError: '❗ 無法讀取價目數據。請檢查設定。',
+    perMonth: '/月',
+  },
+  'zh-Hans': {
+    title: '🛥️ 港船北上｜珠海维修价目估算',
+    desc: '所有价格为 HKD 初步估算，实际报价需视船况、材料及工期而定（浮动 ±20%）',
+    loading: '正在读取最新价目...',
+    boatInfo: '📋 船只基本资料',
+    lblLength: '船只长度（尺）',
+    lblAge: '船龄（年）',
+    lblValue: '船只估值（HKD 万）',
+    phLength: '例如 45',
+    phAge: '例如 15',
+    phValue: '例如 100',
+    factorLength: '船长系数',
+    factorAge: '船龄系数',
+    factorCombined: '综合',
+    baseCostTitle: '🚢 通关及基本费用',
+    mandatory: '必需',
+    baseCostNote: '⚠️ 通关费为必需费用，不可取消',
+    insuranceCalc: '按船值计算',
+    packageTitle: '📦 套餐选择（快速估算）',
+    customPkg: 'A4 自己选项目',
+    customPkgPrice: '自定',
+    customPkgDesc: '按下方清单逐项选择',
+    itemsTitle: '🔧 维修项目明细（可逐项加减）',
+    serviceTag: '省心',
+    submitTitle: '📩 索取报价 / 储存估算',
+    lblName: '姓名 *',
+    lblPhone: '电话 / WhatsApp *',
+    lblEmail: '电邮（选填）',
+    lblNotes: '备注（选填）',
+    phName: '您的名称',
+    phPhone: '例如 91234567',
+    submitBtn: '📨 提交报价申请',
+    submitting: '提交中...',
+    successMsg: '✅ 报价已提交！我们会在 24 小时内通过 WhatsApp 联系您确认细节。',
+    submitFail: '❗ 提交失败：',
+    alertFill: '请填写姓名和电话',
+    totalLabel: '预估总费用（HKD）',
+    range: '范围',
+    itemCount: (n) => '已选 ' + n + ' 个维修项目',
+    resetBtn: '重设所有选项',
+    loadError: '❗ 无法读取价目数据。请检查设置。',
+    perMonth: '/月',
+  },
+  'en': {
+    title: '🛥️ HK Boats North | Zhuhai Repair Estimator',
+    desc: 'All prices in HKD are preliminary estimates. Actual quotes depend on boat condition, materials and timeline (±20%)',
+    loading: 'Loading latest prices...',
+    boatInfo: '📋 Boat Information',
+    lblLength: 'Boat Length (ft)',
+    lblAge: 'Boat Age (years)',
+    lblValue: 'Boat Value (HKD 0000s)',
+    phLength: 'e.g. 45',
+    phAge: 'e.g. 15',
+    phValue: 'e.g. 100',
+    factorLength: 'Length factor',
+    factorAge: 'Age factor',
+    factorCombined: 'Combined',
+    baseCostTitle: '🚢 Clearance & Base Costs',
+    mandatory: 'Required',
+    baseCostNote: '⚠️ Clearance fees are mandatory and cannot be removed',
+    insuranceCalc: 'Based on boat value',
+    packageTitle: '📦 Package Selection (Quick Estimate)',
+    customPkg: 'A4 Custom Selection',
+    customPkgPrice: 'Custom',
+    customPkgDesc: 'Pick individual items below',
+    itemsTitle: '🔧 Repair Items (add/remove individually)',
+    serviceTag: 'Hassle-free',
+    submitTitle: '📩 Request Quote / Save Estimate',
+    lblName: 'Name *',
+    lblPhone: 'Phone / WhatsApp *',
+    lblEmail: 'Email (optional)',
+    lblNotes: 'Notes (optional)',
+    phName: 'Your name',
+    phPhone: 'e.g. 91234567',
+    submitBtn: '📨 Submit Quote Request',
+    submitting: 'Submitting...',
+    successMsg: '✅ Quote submitted! We will contact you via WhatsApp within 24 hours to confirm details.',
+    submitFail: '❗ Submission failed: ',
+    alertFill: 'Please fill in your name and phone number',
+    totalLabel: 'Estimated Total (HKD)',
+    range: 'Range',
+    itemCount: (n) => n + ' repair item' + (n !== 1 ? 's' : '') + ' selected',
+    resetBtn: 'Reset All',
+    loadError: '❗ Failed to load price data. Please check settings.',
+    perMonth: '/mo',
+  }
+};
+
+let lang = localStorage.getItem('calcLang') || 'zh-Hant';
 let priceData = [];
 let selectedPackage = null;
+let settings = {
+  lengthBase: 40, lengthMin: 0.7, lengthMax: 2.0,
+  ageBrackets: [
+    { maxAge: 5, factor: 1.0 }, { maxAge: 15, factor: 1.15 },
+    { maxAge: 25, factor: 1.3 }, { maxAge: 999, factor: 1.5 },
+  ]
+};
+
 const categoryIcons = {
   '基本費用': '🚢', 'A 套餐': '📦',
   'B1 外觀翻新': '🎨', 'B2 防水與結構': '🛡️',
@@ -244,21 +390,62 @@ const categoryIcons = {
   'B7 升級改裝': '📡', 'B8 代辦服務': '🤝',
 };
 
-// ==================== 新增：船齡 Factor ====================
+function t(key) { return T[lang][key] || T['zh-Hant'][key] || key; }
+
+// ==================== 語言切換 ====================
+function setLang(newLang) {
+  lang = newLang;
+  localStorage.setItem('calcLang', lang);
+  document.documentElement.lang = lang === 'en' ? 'en' : (lang === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant');
+  // 更新按鈕 active 狀態
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+  const labels = { 'zh-Hant': '繁', 'zh-Hans': '簡', 'en': 'EN' };
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    if (btn.textContent.trim() === labels[lang]) btn.classList.add('active');
+  });
+  applyTranslations();
+  if (priceData.length > 0) renderAll();
+  calculate();
+}
+
+function applyTranslations() {
+  document.getElementById('headerTitle').textContent = t('title');
+  document.getElementById('headerDesc').textContent = t('desc');
+  document.getElementById('loadingText').textContent = t('loading');
+  document.getElementById('boatInfoTitle').textContent = t('boatInfo');
+  document.getElementById('lblLength').textContent = t('lblLength');
+  document.getElementById('lblAge').textContent = t('lblAge');
+  document.getElementById('lblValue').textContent = t('lblValue');
+  document.getElementById('boatLength').placeholder = t('phLength');
+  document.getElementById('boatAge').placeholder = t('phAge');
+  document.getElementById('boatValue').placeholder = t('phValue');
+  document.getElementById('submitTitle').textContent = t('submitTitle');
+  document.getElementById('lblName').textContent = t('lblName');
+  document.getElementById('lblPhone').textContent = t('lblPhone');
+  document.getElementById('lblEmail').textContent = t('lblEmail');
+  document.getElementById('lblNotes').textContent = t('lblNotes');
+  document.getElementById('clientName').placeholder = t('phName');
+  document.getElementById('clientPhone').placeholder = t('phPhone');
+  document.getElementById('submitBtn').textContent = t('submitBtn');
+  document.getElementById('totalLabel').textContent = t('totalLabel');
+  document.getElementById('resetBtn').textContent = t('resetBtn');
+}
+
+// ==================== Factor 計算 ====================
 function getAgeFactor() {
   const age = parseFloat(document.getElementById('boatAge').value) || 0;
-  if (age <= 5)  return 1.0;
-  if (age <= 15) return 1.15;
-  if (age <= 25) return 1.3;
-  return 1.5;
+  for (const bracket of settings.ageBrackets) {
+    if (age <= bracket.maxAge) return bracket.factor;
+  }
+  return settings.ageBrackets.length > 0
+    ? settings.ageBrackets[settings.ageBrackets.length - 1].factor : 1.0;
 }
 
 function getLengthFactor() {
-  const len = parseFloat(document.getElementById('boatLength').value) || 40;
-  return Math.max(0.7, Math.min(2.0, len / 40));
+  const len = parseFloat(document.getElementById('boatLength').value) || settings.lengthBase;
+  return Math.max(settings.lengthMin, Math.min(settings.lengthMax, len / settings.lengthBase));
 }
 
-// 當船資料變更時，更新 factor 顯示 + 重新計算所有價格
 function onBoatInfoChange() {
   const lf = getLengthFactor();
   const af = getAgeFactor();
@@ -268,9 +455,9 @@ function onBoatInfoChange() {
   if (len > 0 || age > 0) {
     display.style.display = 'block';
     let parts = [];
-    if (len > 0) parts.push('船長係數 ' + lf.toFixed(2) + '×');
-    if (age > 0) parts.push('船齡係數 ' + af.toFixed(2) + '×');
-    if (len > 0 && age > 0) parts.push('綜合 ' + (lf * af).toFixed(2) + '×');
+    if (len > 0) parts.push(t('factorLength') + ' ' + lf.toFixed(2) + '×');
+    if (age > 0) parts.push(t('factorAge') + ' ' + af.toFixed(2) + '×');
+    if (len > 0 && age > 0) parts.push(t('factorCombined') + ' ' + (lf * af).toFixed(2) + '×');
     display.textContent = '📊 ' + parts.join('　|　');
   } else {
     display.style.display = 'none';
@@ -279,35 +466,27 @@ function onBoatInfoChange() {
   calculate();
 }
 
-// ==================== 更新每行顯示價格 ====================
+// ==================== 更新顯示價格 ====================
 function updateDisplayedPrices() {
   const lf = getLengthFactor();
   const af = getAgeFactor();
-
-  // 更新套餐卡片價格
   document.querySelectorAll('.package-option[data-min]').forEach(el => {
     const baseMin = parseInt(el.dataset.min) || 0;
     const baseMax = parseInt(el.dataset.max) || 0;
-    const adjustLen = el.dataset.adjust === 'true';
-    const adjustAge = el.dataset.adjustAge === 'true';
-    const fLen = adjustLen ? lf : 1;
-    const fAge = adjustAge ? af : 1;
+    const fLen = el.dataset.adjust === 'true' ? lf : 1;
+    const fAge = el.dataset.adjustAge === 'true' ? af : 1;
     const adjMin = Math.round(baseMin * fLen * fAge);
     const adjMax = Math.round(baseMax * fLen * fAge);
     const priceEl = el.querySelector('.price');
     if (priceEl) priceEl.textContent = '~$' + adjMin.toLocaleString() + ' – $' + adjMax.toLocaleString();
   });
-
-  // 更新維修項目每行價格
   document.querySelectorAll('#itemsArea .item-row').forEach(row => {
     const cb = row.querySelector('input[type="checkbox"]');
     if (!cb) return;
     const baseMin = parseInt(cb.dataset.min) || 0;
     const baseMax = parseInt(cb.dataset.max) || 0;
-    const adjustLen = cb.dataset.adjust === 'true';
-    const adjustAge = cb.dataset.adjustAge === 'true';
-    const fLen = adjustLen ? lf : 1;
-    const fAge = adjustAge ? af : 1;
+    const fLen = cb.dataset.adjust === 'true' ? lf : 1;
+    const fAge = cb.dataset.adjustAge === 'true' ? af : 1;
     const adjMin = Math.round(baseMin * fLen * fAge);
     const adjMax = Math.round(baseMax * fLen * fAge);
     const priceEl = row.querySelector('.item-price');
@@ -324,7 +503,13 @@ async function loadPrices() {
   try {
     const res = await fetch(`${WORKER_URL}/api/prices`);
     if (!res.ok) throw new Error('Failed to load prices');
-    priceData = await res.json();
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      priceData = data;
+    } else {
+      priceData = data.items || [];
+      if (data.settings) settings = { ...settings, ...data.settings };
+    }
     renderAll();
     document.getElementById('loadingArea').style.display = 'none';
     document.getElementById('mainContent').style.display = 'block';
@@ -332,65 +517,63 @@ async function loadPrices() {
     calculate();
   } catch (err) {
     document.getElementById('loadingArea').innerHTML =
-      '<p style="color:#c62828">❗ 無法讀取價目數據。請檢查 WORKER_URL 設定。<br><small>' + err.message + '</small></p>';
+      '<p style="color:#c62828">' + t('loadError') + '<br><small>' + err.message + '</small></p>';
   }
 }
 
-// ==================== 渲染所有區域 ====================
+// ==================== 渲染 ====================
 function renderAll() {
   const basics = priceData.filter(i => i.category === '基本費用');
   const pkgs = priceData.filter(i => i.category === 'A 套餐');
-  const repairs = priceData.filter(i => !['A 套餐', '基本費用'].includes(i.category));
+  const repairs = priceData.filter(i => !['基本費用', 'A 套餐'].includes(i.category));
 
   // 基本費用
-  let bHtml = '<div class="card"><h2>🚢 通關及基本費用 <span class="badge">必需</span></h2><div class="item-grid">';
+  let bHtml = '<div class="card"><h2>' + t('baseCostTitle') + ' <span class="badge">' + t('mandatory') + '</span></h2><div class="item-grid">';
   basics.forEach((item, i) => {
-    const isInsurance = item.name.includes('保險') || item.name.includes('保證');
-    const isMandatory = item.mandatory;
+    const isIns = item.name.includes('保險') || item.name.includes('保證');
     const priceText = item.fixed
       ? `$${item.min.toLocaleString()}`
-      : (isInsurance ? '<span id="insurancePrice">按船值計算</span>' : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`);
+      : (isIns ? '<span id="insurancePrice">' + t('insuranceCalc') + '</span>' : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`);
     bHtml += `<label class="item-row">
       <input type="checkbox" data-idx="base-${i}" data-min="${item.min}" data-max="${item.max}"
         data-adjust="${item.adjustByLength}" data-adjust-age="${item.adjustByAge || false}"
-        data-insurance="${isInsurance}" ${isMandatory ? 'checked disabled' : 'checked'} onchange="calculate()">
+        data-insurance="${isIns}" ${item.mandatory ? 'checked disabled' : 'checked'} onchange="calculate()">
       <span class="item-name">${item.name}</span>
       <span class="item-price">${priceText}</span>
     </label>`;
   });
-  bHtml += '</div>';
-  bHtml += '<div class="note">⚠️ 通關費為必需費用，不可取消</div></div>';
+  bHtml += '</div><div class="note">' + t('baseCostNote') + '</div></div>';
   document.getElementById('baseCostArea').innerHTML = bHtml;
 
-  // 套餐（加 data-adjust-age）
-  let pHtml = '<div class="card"><h2>📦 套餐選擇（快速估算）</h2><div class="package-grid">';
+  // 套餐
+  let pHtml = '<div class="card"><h2>' + t('packageTitle') + '</h2><div class="package-grid">';
   pkgs.forEach(pkg => {
     const key = pkg.name.split(' ')[0];
     pHtml += `<label class="package-option" id="pkg-${key}"
       data-min="${pkg.min}" data-max="${pkg.max}"
       data-adjust="${pkg.adjustByLength}" data-adjust-age="${pkg.adjustByAge || false}"
-      onclick="selectPackage('${key}', ${pkg.min}, ${pkg.max}, '${(pkg.notes || '').replace(/'/g, "\\'")}'', ${pkg.adjustByLength || false}, ${pkg.adjustByAge || false})">
+      onclick="selectPackage('${key}', ${pkg.min}, ${pkg.max}, '${(pkg.notes || '').replace(/'/g, "\\'")}', ${pkg.adjustByLength || false}, ${pkg.adjustByAge || false})">
       <h3>${pkg.name}</h3>
       <div class="price">~$${pkg.min.toLocaleString()} – $${pkg.max.toLocaleString()}</div>
       <div class="desc">${pkg.notes || ''}</div>
     </label>`;
   });
   pHtml += `<label class="package-option" id="pkg-A4" onclick="selectPackage('A4', 0, 0, '', false, false)">
-    <h3>A4 自己揀項目</h3>
-    <div class="price">自訂</div>
-    <div class="desc">按下方清單逐項選擇</div>
+    <h3>${t('customPkg')}</h3>
+    <div class="price">${t('customPkgPrice')}</div>
+    <div class="desc">${t('customPkgDesc')}</div>
   </label>`;
   pHtml += '</div></div>';
   document.getElementById('packageArea').innerHTML = pHtml;
 
-  // 維修項目（加 data-adjust-age）
+  // 維修項目
   const cats = [...new Set(repairs.map(i => i.category))];
-  let rHtml = '<div class="card"><h2>🔧 維修項目明細（可逐項加減）</h2>';
+  let rHtml = '<div class="card"><h2>' + t('itemsTitle') + '</h2>';
   cats.forEach(cat => {
     const icon = categoryIcons[cat] || '🔧';
-    const tag = cat.includes('代辦') ? ' <span class="service-tag">省心</span>' : '';
+    const tag = cat.includes('代辦') ? ' <span class="service-tag">' + t('serviceTag') + '</span>' : '';
     rHtml += `<div class="category-header">${icon} ${cat}${tag}</div><div class="item-grid">`;
-    repairs.filter(i => i.category === cat).forEach((item, i) => {
+    repairs.filter(i => i.category === cat).forEach(item => {
       const priceText = item.min === item.max
         ? `$${item.min.toLocaleString()}`
         : `$${item.min.toLocaleString()}–$${item.max.toLocaleString()}`;
@@ -406,45 +589,39 @@ function renderAll() {
   });
   rHtml += '</div>';
   document.getElementById('itemsArea').innerHTML = rHtml;
-
-  // 渲染完後即時更新價格顯示
   updateDisplayedPrices();
 }
 
-// ==================== 套餐選擇（新增 adjustByAge 參數）====================
+// ==================== 套餐選擇 ====================
 function selectPackage(key, min, max, notes, adjustByLength, adjustByAge) {
   document.querySelectorAll('.package-option').forEach(el => el.classList.remove('selected'));
   const el = document.getElementById('pkg-' + key);
   if (el) el.classList.add('selected');
   selectedPackage = key === 'A4' ? null : { key, min, max, notes, adjustByLength, adjustByAge };
-  // uncheck all repair items when choosing a package
   document.querySelectorAll('#itemsArea input[type="checkbox"]').forEach(cb => cb.checked = false);
   calculate();
 }
 
-// ==================== 計算總價（已加船齡 factor）====================
+// ==================== 計算總價 ====================
 function calculate() {
   let minTotal = 0, maxTotal = 0, itemCount = 0;
   const val = parseFloat(document.getElementById('boatValue').value) || 0;
   const lf = getLengthFactor();
   const af = getAgeFactor();
 
-  // base costs
   document.querySelectorAll('#baseCostArea input[type="checkbox"]').forEach(cb => {
     if (!cb.checked) return;
     if (cb.dataset.insurance === 'true') {
       const ins = val > 0 ? val * 10000 * 0.001 : 0;
-      minTotal += ins;
-      maxTotal += ins;
+      minTotal += ins; maxTotal += ins;
       const priceEl = document.getElementById('insurancePrice');
-      if (priceEl) priceEl.textContent = val > 0 ? '$' + ins.toLocaleString() + '/月' : '按船值計算';
+      if (priceEl) priceEl.textContent = val > 0 ? '$' + ins.toLocaleString() + t('perMonth') : t('insuranceCalc');
     } else {
       minTotal += parseInt(cb.dataset.min) || 0;
       maxTotal += parseInt(cb.dataset.max) || 0;
     }
   });
 
-  // package（套用船長 + 船齡 factor）
   if (selectedPackage) {
     const pkgLf = selectedPackage.adjustByLength ? lf : 1;
     const pkgAf = selectedPackage.adjustByAge ? af : 1;
@@ -453,7 +630,6 @@ function calculate() {
     itemCount += 1;
   }
 
-  // individual items（套用船長 + 船齡 factor）
   document.querySelectorAll('#itemsArea input[type="checkbox"]:checked').forEach(cb => {
     const min = parseInt(cb.dataset.min) || 0;
     const max = parseInt(cb.dataset.max) || 0;
@@ -466,15 +642,13 @@ function calculate() {
 
   const mid = Math.round((minTotal + maxTotal) / 2);
   document.getElementById('totalAmount').textContent = '$' + mid.toLocaleString();
-  document.getElementById('totalRange').textContent = '範圍：$' + minTotal.toLocaleString() + ' – $' + maxTotal.toLocaleString();
-  document.getElementById('itemCount').textContent = '已選 ' + itemCount + ' 個維修項目';
-
-  // store for submission
+  document.getElementById('totalRange').textContent = t('range') + '：$' + minTotal.toLocaleString() + ' – $' + maxTotal.toLocaleString();
+  document.getElementById('itemCount').textContent = t('itemCount')(itemCount);
   window._estimateMin = minTotal;
   window._estimateMax = maxTotal;
 }
 
-// ==================== 輔助函數 ====================
+// ==================== 提交 ====================
 function getSelectedItemNames() {
   const names = [];
   if (selectedPackage) names.push(selectedPackage.key + ' 套餐');
@@ -487,19 +661,15 @@ function getSelectedItemNames() {
 async function submitQuote() {
   const name = document.getElementById('clientName').value.trim();
   const phone = document.getElementById('clientPhone').value.trim();
-  if (!name || !phone) {
-    alert('請填寫姓名和電話');
-    return;
-  }
+  if (!name || !phone) { alert(t('alertFill')); return; }
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
-  document.getElementById('submitStatus').textContent = '提交中...';
+  document.getElementById('submitStatus').textContent = t('submitting');
   document.getElementById('successMsg').style.display = 'none';
   document.getElementById('errorMsg').style.display = 'none';
 
   const payload = {
-    name,
-    phone,
+    name, phone,
     email: document.getElementById('clientEmail').value.trim() || null,
     boatLength: parseFloat(document.getElementById('boatLength').value) || null,
     boatAge: parseFloat(document.getElementById('boatAge').value) || null,
@@ -519,20 +689,16 @@ async function submitQuote() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || 'Submit failed');
-    }
+    if (!res.ok) { const err = await res.json(); throw new Error(err.error || 'Submit failed'); }
     document.getElementById('submitStatus').textContent = '';
+    document.getElementById('successMsg').textContent = t('successMsg');
     document.getElementById('successMsg').style.display = 'block';
   } catch (err) {
     document.getElementById('submitStatus').textContent = '';
     const errEl = document.getElementById('errorMsg');
-    errEl.textContent = '❗ 提交失敗：' + err.message;
+    errEl.textContent = t('submitFail') + err.message;
     errEl.style.display = 'block';
-  } finally {
-    btn.disabled = false;
-  }
+  } finally { btn.disabled = false; }
 }
 
 function resetAll() {
@@ -548,6 +714,7 @@ function resetAll() {
 }
 
 // 初始化
+setLang(lang);
 loadPrices();
 </script>
 </body>
